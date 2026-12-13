@@ -1,13 +1,17 @@
 """
 One-time script: upsert user with a fresh bcrypt hash (no passlib dependency).
 Run with:  python3 reset_password.py
+Username/email come from RESET_USERNAME / RESET_EMAIL (or a prompt);
+the password is always prompted for and never stored in this file.
 """
-import sqlite3, hashlib, base64, bcrypt
+import os, sqlite3, hashlib, base64, getpass, bcrypt
 
-DB_PATH  = "trading_app.db"
-USERNAME = "saravanakesavan"
-EMAIL    = "saravanakesavan98@gmail.com"
-PASSWORD = "abcd@4321"
+DB_PATH  = os.getenv("RESET_DB_PATH", "trading_app.db")
+USERNAME = os.getenv("RESET_USERNAME") or input("Username: ").strip()
+EMAIL    = os.getenv("RESET_EMAIL") or input("Email: ").strip()
+PASSWORD = getpass.getpass("New password: ")
+if not PASSWORD or PASSWORD != getpass.getpass("Confirm password: "):
+    raise SystemExit("Passwords empty or do not match — nothing changed.")
 
 def prepare_password(password: str) -> bytes:
     """SHA-256 pre-hash → base64 bytes, always under bcrypt's 72-byte limit."""
